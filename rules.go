@@ -3,8 +3,14 @@ package main
 func isLegalMove(board [8][8]string, from, to, color string) bool {
 	fromRow, fromCol := parsePosition(from)
 	toRow, toCol := parsePosition(to)
-	piece := board[fromRow][fromCol]
 
+	// ✅ boundary safety
+	if fromRow < 0 || fromRow >= 8 || fromCol < 0 || fromCol >= 8 ||
+		toRow < 0 || toRow >= 8 || toCol < 0 || toCol >= 8 {
+		return false
+	}
+
+	piece := board[fromRow][fromCol]
 	switch piece {
 	case "P":
 		return isLegalPawnMove(board, fromRow, fromCol, toRow, toCol, "white")
@@ -37,6 +43,10 @@ func isLegalMove(board [8][8]string, from, to, color string) bool {
 
 // ---------------- Pawn ----------------
 func isLegalPawnMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, color string) bool {
+	if toRow < 0 || toRow >= 8 || toCol < 0 || toCol >= 8 {
+		return false
+	}
+
 	if color == "white" {
 		if toCol == fromCol && toRow == fromRow-1 && board[toRow][toCol] == "." {
 			return true
@@ -84,6 +94,9 @@ func isLegalRookMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, col
 			step = -1
 		}
 		for r := fromRow + step; r != toRow; r += step {
+			if r < 0 || r >= 8 {
+				return false
+			}
 			if board[r][fromCol] != "." {
 				return false
 			}
@@ -96,6 +109,9 @@ func isLegalRookMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, col
 			step = -1
 		}
 		for c := fromCol + step; c != toCol; c += step {
+			if c < 0 || c >= 8 {
+				return false
+			}
 			if board[fromRow][c] != "." {
 				return false
 			}
@@ -129,12 +145,19 @@ func isLegalBishopMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, c
 	}
 
 	r, c := fromRow+rowStep, fromCol+colStep
-	for r != toRow {
+	for r != toRow && c != toCol {
+		if r < 0 || r >= 8 || c < 0 || c >= 8 {
+			return false
+		}
 		if board[r][c] != "." {
 			return false
 		}
 		r += rowStep
 		c += colStep
+	}
+
+	if toRow < 0 || toRow >= 8 || toCol < 0 || toCol >= 8 {
+		return false
 	}
 
 	dest := board[toRow][toCol]
@@ -150,6 +173,9 @@ func isLegalBishopMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, c
 
 // ---------------- Knight ----------------
 func isLegalKnightMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, color string) bool {
+	if toRow < 0 || toRow >= 8 || toCol < 0 || toCol >= 8 {
+		return false
+	}
 	if !((abs(fromRow-toRow) == 2 && abs(fromCol-toCol) == 1) ||
 		(abs(fromRow-toRow) == 1 && abs(fromCol-toCol) == 2)) {
 		return false
@@ -174,6 +200,9 @@ func isLegalQueenMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, co
 
 // ---------------- King ----------------
 func isLegalKingMove(board [8][8]string, fromRow, fromCol, toRow, toCol int, color string) bool {
+	if toRow < 0 || toRow >= 8 || toCol < 0 || toCol >= 8 {
+		return false
+	}
 	if abs(fromRow-toRow) <= 1 && abs(fromCol-toCol) <= 1 {
 		dest := board[toRow][toCol]
 		if color == "white" && (dest >= "A" && dest <= "Z") {

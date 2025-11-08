@@ -20,22 +20,41 @@ func main() {
 		printBoard(board)
 		fmt.Println("Turn:", player)
 
-		from, to := readMove()
+		if player == "black" {
+			fmt.Println("AI thinking...")
+			from, to := getBestMove(board, 3, player)
+			fmt.Println("AI moves:", from, "->", to)
+			movePiece(&board, from, to,
+				&whiteKingMoved, &blackKingMoved,
+				&whiteRookLeftMoved, &whiteRookRightMoved,
+				&blackRookLeftMoved, &blackRookRightMoved)
+			player = "white"
+			continue
+		}
+
+		// human move
+		fmt.Print("Enter move (e.g. e2 e4 or castle left/right): ")
+		var from, to string
+		_, err := fmt.Scan(&from, &to)
+		if err != nil {
+			fmt.Println("Input error:", err)
+			break
+		}
+
+		if from == "exit" {
+			fmt.Println("Game ended.")
+			break
+		}
 
 		if from == "castle" {
 			if handleCastling(&board, player, to,
 				&whiteKingMoved, &blackKingMoved,
 				&whiteRookLeftMoved, &whiteRookRightMoved,
 				&blackRookLeftMoved, &blackRookRightMoved) {
-
-				if isKingInCheck(board, player) {
-					fmt.Println("You’re in check! Illegal castling.")
-					continue
-				}
 				player = oppositeColor(player)
-				continue
+			} else {
+				fmt.Println("Illegal castling!")
 			}
-			fmt.Println("Illegal castling!")
 			continue
 		}
 
@@ -72,4 +91,5 @@ func main() {
 
 		player = oppositeColor(player)
 	}
+
 }
