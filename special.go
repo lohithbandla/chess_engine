@@ -45,11 +45,98 @@ func handleCastling(board *[8][8]string, color, side string,
 	return false
 }
 
-// placeholders for check logic (optional)
+// findKing returns the row, col of the king of the given color.
+func findKing(board [8][8]string, color string) (int, int) {
+	king := "K"
+	if color == "black" {
+		king = "k"
+	}
+	for r := 0; r < 8; r++ {
+		for c := 0; c < 8; c++ {
+			if board[r][c] == king {
+				return r, c
+			}
+		}
+	}
+	return -1, -1
+}
+
+// isKingInCheck returns true if the given color's king is currently
+// attacked by any opposing piece.
 func isKingInCheck(board [8][8]string, color string) bool {
+	kingRow, kingCol := findKing(board, color)
+	if kingRow == -1 {
+		return false
+	}
+	kingSquare := posToString(kingRow, kingCol)
+	opponent := oppositeColor(color)
+
+	for r := 0; r < 8; r++ {
+		for c := 0; c < 8; c++ {
+			p := board[r][c]
+			if p == "." {
+				continue
+			}
+			isOpponentPiece := (opponent == "white" && p >= "A" && p <= "Z") ||
+				(opponent == "black" && p >= "a" && p <= "z")
+			if !isOpponentPiece {
+				continue
+			}
+			from := posToString(r, c)
+			if isLegalMove(board, from, kingSquare, opponent) {
+				return true
+			}
+		}
+	}
 	return false
 }
 
-func isCheckmate(board [8][8]string, color string) bool {
+// hasAnyLegalMove returns true if color has at least one legal move that
+// does not leave (or place) their own king in check.
+func hasAnyLegalMove(board [8][8]string, color string) bool {
+	for r := 0; r < 8; r++ {
+		for c := 0; c < 8; c++ {
+			p := board[r][c]
+			if p == "." {
+				continue
+			}
+			isOwnPiece := (color == "white" && p >= "A" && p <= "Z") ||
+				(color == "black" && p >= "a" && p <= "z")
+			if !isOwnPiece {
+				continue
+			}
+			from := posToString(r, c)
+			for tr := 0; tr < 8; tr++ {
+				for tc := 0; tc < 8; tc++ {
+					to := posToString(tr, tc)
+					if !isLegalMove(board, from, to, color) {
+						continue
+					}
+					copyBoard := board
+					movePieceSimple(&copyBoard, from, to)
+					if !isKingInCheck(copyBoard, color) {
+						return true
+					}
+				}
+			}
+		}
+	}
 	return false
+}
+
+// isCheckmate returns true if color is in check and has no legal move
+// that escapes it.
+func isCheckmate(board [8][8]string, color string) bool {
+	if !isKingInCheck(board, color) {
+		return false
+	}
+	return !hasAnyLegalMove(board, color)
+}
+
+// isStalemate returns true if color is NOT in check but has no legal move.
+func isStalemate(board [8][8]string, color string) bool {
+	if isKingInCheck(board, color) {
+		return false
+	}
+	return !hasAnyLegalMove(board, color)
 }

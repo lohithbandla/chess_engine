@@ -51,9 +51,15 @@ func generateAllMoves(board [8][8]string, player string) [][2]string {
 			for tr := 0; tr < 8; tr++ {
 				for tc := 0; tc < 8; tc++ {
 					to := fmtPos(tc, tr)
-					if isLegalMove(board, from, to, player) {
-						moves = append(moves, [2]string{from, to})
+					if !isLegalMove(board, from, to, player) {
+						continue
 					}
+					copyBoard := board
+					movePieceSimple(&copyBoard, from, to)
+					if isKingInCheck(copyBoard, player) {
+						continue
+					}
+					moves = append(moves, [2]string{from, to})
 				}
 			}
 		}
